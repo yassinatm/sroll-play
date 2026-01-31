@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Scroll & Play</title>
+
+<style>
+body {
+margin: 0;
+font-family: Arial, sans-serif;
+background: #111;
+color: white;
+}
+
+.card {
+min-height: 100vh;
+display: flex;
+align-items: center;
+justify-content: center;
+border-bottom: 1px solid #333;
+}
+
+.game {
+width: 90%;
+max-width: 420px;
+background: #1e1e1e;
+padding: 20px;
+border-radius: 12px;
+text-align: center;
+}
+
+button {
+width: 100%;
+margin-top: 10px;
+padding: 12px;
+border-radius: 8px;
+border: none;
+background: #00ffcc;
+font-size: 16px;
+cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<!-- JEU 1 -->
+<div class="card">
+<div class="game" id="game1"></div>
+</div>
+
+<!-- JEU 2 -->
+<div class="card">
+<div class="game" id="game2"></div>
+</div>
+
+<script>
+function startGame(containerId, data) {
+const el = document.getElementById(containerId);
+
+function render(step) {
+el.innerHTML = `<p>${data.steps[step].text}</p>`;
+data.steps[step].choices.forEach(c => {
+const b = document.createElement("button");
+b.textContent = c.label;
+b.onclick = () => {
+if (c.next) render(c.next);
+else end(c.end);
+};
+el.appendChild(b);
+});
+}
+
+function end(result) {
+el.innerHTML =
+result === "win"
+? "🎉 Gagné !<br><button>Rejouer</button>"
+: "💀 Perdu.<br><button>Rejouer</button>";
+
+el.querySelector("button").onclick = () => render(data.start);
+}
+
+render(data.start);
+}
+
+const gameMetro = {
+start: "a",
+steps: {
+a: {
+text: "🚨 Alarme dans le métro.",
+choices: [
+{ label: "Courir", next: "b" },
+{ label: "Descendre sur les rails", end: "lose" }
+]
+},
+b: {
+text: "Escalator bloqué.",
+choices: [
+{ label: "Forcer", end: "lose" },
+{ label: "Chercher une sortie", next: "c" }
+]
+},
+c: {
+text: "Porte de service ouverte.",
+choices: [
+{ label: "Entrer", end: "win" },
+{ label: "Hésiter", end: "lose" }
+]
+}
+}
+};
+
+const gameHotel = {
+start: "x",
+steps: {
+x: {
+text: "🔥 Incendie dans un hôtel.",
+choices: [
+{ label: "Prendre l’ascenseur", end: "lose" },
+{ label: "Prendre les escaliers", next: "y" }
+]
+},
+y: {
+text: "La fumée arrive.",
+choices: [
+{ label: "Courir", next: "z" },
+{ label: "Se cacher", end: "lose" }
+]
+},
+z: {
+text: "Sortie de secours.",
+choices: [
+{ label: "Sortir", end: "win" },
+{ label: "Revenir", end: "lose" }
+]
+}
+}
+};
+
+startGame("game1", gameMetro);
+startGame("game2", gameHotel);
+</script>
+
+</body>
+</html>
